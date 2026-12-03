@@ -23,7 +23,13 @@ Duas formas de usar:
 - **Na mesma rede Wi-Fi (com IA)**: no PC, dê dois cliques em `iniciar-rede.cmd`. Ele mostra os endereços da rede, por exemplo `http://192.168.0.8:5190`. Abra esse endereço no celular (mesma rede do PC). Se o Windows perguntar, permita o Node.js em redes privadas. A chave da IA é cadastrada no próprio celular.
 - **GitHub Pages (fora de casa)**: abra [donclaudito.github.io/ideias-dsh](https://donclaudito.github.io/ideias-dsh/). O app funciona para capturar, editar e gerar prompts. Para usar a IA no Pages, rode o `iniciar-rede.cmd` no PC e preencha **URL do serviço de IA** nos Ajustes do celular com o endereço da rede (ex.: `http://192.168.0.8:5190`). O PC precisa estar ligado e na mesma rede.
 
-No navegador do celular, use **Adicionar à tela de início** para abrir como um app.
+No navegador do celular, use **Adicionar à tela de início** para abrir como um app. No Android, o app instalado ganha o atalho **Nova ideia** (pressione o ícone) e aparece no menu **Compartilhar** de outros apps: o texto ou link compartilhado vira uma ideia. Esses atalhos precisam do app no GitHub Pages (HTTPS); o endereço da rede local é para usar direto no navegador.
+
+## Gatilhos para criar
+
+- **Celular (Android, app instalado):** pressione o ícone → **Nova ideia**, ou compartilhe um texto/link de outro app escolhendo **Ideias**.
+- **PC:** tecla `N` fora de um campo de texto.
+- **URL:** `?nova=1` cria uma ideia em branco; `?compartilhar=1&titulo=...&texto=...&url=...` cria a ideia preenchida.
 
 ## O ciclo
 
@@ -88,6 +94,7 @@ Em **Ajustes** você define o que entra nos prompts e como a IA funciona:
 | Tecla | Ação |
 | --- | --- |
 | `/` | foca a busca |
+| `N` | cria uma ideia nova |
 | `Ctrl+Enter` | gera o prompt da ideia aberta |
 | `Ctrl+S` | salva na hora (o app também salva sozinho) |
 | `Esc` | fecha o modal aberto |
@@ -103,8 +110,10 @@ ideias/
   servidor.mjs        servidor local e proxy da API da DeepSeek
   iniciar.cmd         atalho local
   iniciar-rede.cmd    atalho para a rede local (celular)
-  manifest.json       instalação como app no celular
-  icone.png           ícone do app
+  manifest.json       instalação, atalhos e compartilhamento no celular
+  sw.js               service worker mínimo (instalação)
+  icone.png           ícone do app (512)
+  icone-192.png       ícone do app (192)
   testes/logica.test.mjs   testes do núcleo
   testes/e2e.mjs      fluxo real no navegador (CDP) com mock da DeepSeek
   testes/pages.mjs    verificação do app publicado no GitHub Pages

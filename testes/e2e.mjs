@@ -310,7 +310,10 @@ try {
   assert.match(boasVindas, /próxima ideia/i);
   const capturaBoasVindas = await capturar(cdp, '01-boas-vindas.png');
 
-  await avaliar(cdp, "document.getElementById('btn-nova').click(); true");
+  await avaliar(
+    cdp,
+    "document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', bubbles: true })); true"
+  );
   await dormir(120);
 
   await avaliar(

@@ -855,9 +855,9 @@
     }, 400);
   }
 
-  function criarIdeia() {
+  function criarIdeia(dados, focar) {
     persistir();
-    const ideia = L.novaIdeia();
+    const ideia = L.novaIdeia(dados || {});
     estado.ideias.unshift(ideia);
     estado.selecionadaId = ideia.id;
     estado.modo = 'refinar';
@@ -865,10 +865,48 @@
     renderFiltros();
     renderLista();
     renderEditor();
-    setTimeout(function () {
-      const campo = document.getElementById('campo-titulo');
-      if (campo) campo.focus();
-    }, 50);
+    if (focar !== false) {
+      setTimeout(function () {
+        const campo = document.getElementById('campo-titulo');
+        if (campo) campo.focus();
+      }, 50);
+    }
+  }
+
+  function processarGatilho() {
+    let params;
+    try {
+      params = new URLSearchParams(location.search);
+    } catch (erro) {
+      return;
+    }
+
+    const compartilhar = params.get('compartilhar') === '1';
+    const nova = params.get('nova') === '1';
+    if (!compartilhar && !nova) return;
+
+    let titulo = '';
+    let descricao = '';
+
+    if (compartilhar) {
+      titulo = (params.get('titulo') || '').trim();
+      const texto = (params.get('texto') || '').trim();
+      const url = (params.get('url') || '').trim();
+      descricao = texto;
+      if (url && descricao.indexOf(url) === -1) {
+        descricao = descricao ? descricao + '\n\n' + url : url;
+      }
+    }
+
+    criarIdeia({ titulo: titulo, descricao: descricao }, !compartilhar);
+
+    try {
+      history.replaceState({}, '', location.pathname + location.hash);
+    } catch (erro) {
+      /* alguns navegadores bloqueiam em file:// */
+    }
+
+    toast(compartilhar ? 'Ideia criada a partir do compartilhamento.' : 'Ideia nova criada.');
   }
 
   function carregarExemplo() {
@@ -1628,6 +1666,18 @@
       return;
     }
 
+    if (
+      (evento.key === 'n' || evento.key === 'N') &&
+      !digitando &&
+      !evento.ctrlKey &&
+      !evento.metaKey &&
+      !evento.altKey
+    ) {
+      evento.preventDefault();
+      criarIdeia();
+      return;
+    }
+
     if ((evento.ctrlKey || evento.metaKey) && evento.key === 'Enter') {
       evento.preventDefault();
       abrirPrompt();
@@ -1750,6 +1800,13 @@
 
   /* ---------- início ---------- */
 
+  function registrarServiceWorker() {
+    if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+    navigator.serviceWorker.register('sw.js').catch(function () {
+      /* instalação/atalhos são opcionais */
+    });
+  }
+
   function iniciar() {
     estado.config = L.carregarConfig();
     estado.api = L.carregarApi();
@@ -1778,6 +1835,8 @@
     ligarEventosGlobais();
     document.documentElement.dataset.appPronto = '1';
     detectarServidorIA();
+    processarGatilho();
+    registrarServiceWorker();
 
     if (!armazenamentoOk) {
       toast('O navegador bloqueou o armazenamento local. Abra pelo iniciar.cmd para salvar as ideias.', 'erro');

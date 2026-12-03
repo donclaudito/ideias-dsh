@@ -106,7 +106,7 @@ async function esperarApp(cdp) {
     try {
       const pronto = await avaliar(
         cdp,
-        "document.documentElement.dataset.appPronto === '1' && !!document.querySelector('.tela-boas-vindas')"
+        "document.documentElement.dataset.appPronto === '1' && (!!document.querySelector('.tela-boas-vindas') || !!document.getElementById('campo-titulo'))"
       );
       if (pronto) return;
     } catch (erro) {
@@ -115,6 +115,19 @@ async function esperarApp(cdp) {
     await dormir(150);
   }
   throw new Error('O app não carregou no GitHub Pages.');
+}
+
+async function esperarCondicao(cdp, expressao, tempo) {
+  const limite = Date.now() + (tempo || 8000);
+  while (Date.now() < limite) {
+    try {
+      if (await avaliar(cdp, expressao)) return true;
+    } catch (erro) {
+      /* contexto mudando */
+    }
+    await dormir(120);
+  }
+  throw new Error('Condição não atendida: ' + expressao);
 }
 
 async function capturar(cdp, nome) {
@@ -171,22 +184,52 @@ try {
   const boasVindas = await avaliar(cdp, "document.querySelector('.tela-boas-vindas h2').textContent");
   assert.match(boasVindas, /próxima ideia/i);
 
-  await avaliar(cdp, "document.getElementById('btn-nova').click(); true");
-  await dormir(180);
-
-  await avaliar(
+  // Gatilho 1: atalho "Nova ideia" do manifest (?nova=1)
+  await cdp.cmd('Page.navigate', { url: URL_PAGES + '?nova=1' });
+  await esperarApp(cdp);
+  await esperarCondicao(
+    cdp,
+    "document.getElementById('campo-titulo') && location.search === ''"
+  );
+  const ideiaNova = await avaliar(
     cdp,
     `(function () {
-      function preencher(id, valor) {
-        var campo = document.getElementById(id);
-        campo.value = valor;
-        campo.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-      preencher('campo-titulo', 'Teste no GitHub Pages');
-      preencher('campo-descricao', 'Uma ideia criada direto no app publicado, sem servidor local.');
-      return true;
+      return {
+        titulo: document.getElementById('campo-titulo').value,
+        total: document.querySelectorAll('.item-ideia').length
+      };
     })()`
   );
+  assert.equal(ideiaNova.titulo, '');
+  assert.equal(ideiaNova.total, 1);
+
+  // Gatilho 2: compartilhar texto/URL de outro app
+  await cdp.cmd('Page.navigate', {
+    url:
+      URL_PAGES +
+      '?compartilhar=1&titulo=Ideia%20compartilhada&texto=Texto%20vindo%20de%20outro%20app&url=https%3A%2F%2Fexample.com'
+  });
+  await esperarApp(cdp);
+  await esperarCondicao(
+    cdp,
+    "document.getElementById('campo-titulo') && document.getElementById('campo-titulo').value === 'Ideia compartilhada'"
+  );
+  const ideiaCompartilhada = await avaliar(
+    cdp,
+    `(function () {
+      return {
+        titulo: document.getElementById('campo-titulo').value,
+        descricao: document.getElementById('campo-descricao').value,
+        consulta: location.search,
+        total: document.querySelectorAll('.item-ideia').length
+      };
+    })()`
+  );
+  assert.equal(ideiaCompartilhada.titulo, 'Ideia compartilhada');
+  assert.ok(ideiaCompartilhada.descricao.includes('Texto vindo de outro app'));
+  assert.ok(ideiaCompartilhada.descricao.includes('https://example.com'));
+  assert.equal(ideiaCompartilhada.consulta, '');
+  assert.ok(ideiaCompartilhada.total >= 2);
 
   const semChave = await avaliar(cdp, "document.getElementById('btn-ia').textContent");
   assert.equal(semChave, 'Configurar API da DeepSeek');
@@ -249,7 +292,7 @@ try {
     })()`
   );
   assert.equal(prompt.aberto, true);
-  assert.ok(prompt.texto.includes('Teste no GitHub Pages'));
+  assert.ok(prompt.texto.includes('Ideia compartilhada'));
   await avaliar(cdp, "document.getElementById('fechar-prompt').click(); true");
   await dormir(150);
 
