@@ -21,7 +21,7 @@ Para parar, feche a janela do servidor ou pressione `Ctrl+C`.
 Duas formas de usar:
 
 - **Na mesma rede Wi-Fi (com IA)**: no PC, dê dois cliques em `iniciar-rede.cmd`. Ele mostra os endereços da rede, por exemplo `http://192.168.0.8:5190`. Abra esse endereço no celular (mesma rede do PC). Se o Windows perguntar, permita o Node.js em redes privadas. A chave da IA é cadastrada no próprio celular.
-- **GitHub Pages (fora de casa)**: abra a URL publicada. O app funciona para capturar, editar e gerar prompts. Para usar a IA no Pages, rode o `iniciar-rede.cmd` no PC e preencha **URL do serviço de IA** nos Ajustes do celular com o endereço da rede (ex.: `http://192.168.0.8:5190`). O PC precisa estar ligado e na mesma rede.
+- **GitHub Pages (fora de casa)**: abra [donclaudito.github.io/ideias-dsh](https://donclaudito.github.io/ideias-dsh/). O app funciona para capturar, editar e gerar prompts. Para usar a IA no Pages, rode o `iniciar-rede.cmd` no PC e preencha **URL do serviço de IA** nos Ajustes do celular com o endereço da rede (ex.: `http://192.168.0.8:5190`). O PC precisa estar ligado e na mesma rede.
 
 No navegador do celular, use **Adicionar à tela de início** para abrir como um app.
 
@@ -116,9 +116,17 @@ ideias/
 npm test        # testes da lógica (Node)
 npm run qa      # fluxo real no Edge headless (Node 22+, Chromium instalado)
 npm start       # servidor em http://127.0.0.1:5190
+node servidor.mjs --lan   # servidor acessível na rede local (celular)
 ```
 
 `npm run qa` sobe um mock da API da DeepSeek na porta 5193 e testa o fluxo de IA sem gastar chamadas reais. As capturas ficam em `testes/capturas/`. Em ambientes com sandbox, o navegador pode precisar de acesso total para abrir os canais internos do Chromium.
+
+## Publicação
+
+- Repositório: [github.com/donclaudito/ideias-dsh](https://github.com/donclaudito/ideias-dsh)
+- App no GitHub Pages: [donclaudito.github.io/ideias-dsh](https://donclaudito.github.io/ideias-dsh/)
+
+O repositório é público e **não contém chave de API**. A chave fica somente no navegador de quem usa.
 
 ## Observações
 
