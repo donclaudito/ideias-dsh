@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Capture ideias, refine com o DeepSeek Harness e gere prompts prontos para executar.">
+  <meta name="theme-color" content="#0a0c10">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Ideias → DeepSeek Harness</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icone.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23f2b866'/%3E%3Cpath d='M12 4l1.7 6.3L20 12l-6.3 1.7L12 20l-1.7-6.3L4 12l6.3-1.7z' fill='%230a0c10'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topo">
+      <div class="marca">
+        <div class="marca-simbolo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 1.8l2.35 7.85L22.2 12l-7.85 2.35L12 22.2l-2.35-7.85L1.8 12l7.85-2.35z"/>
+          </svg>
+        </div>
+        <div class="marca-texto">
+          <h1>Ideias</h1>
+          <p>do rascunho ao prompt executável</p>
+        </div>
+      </div>
+      <div class="topo-acoes">
+        <button type="button" class="botao fantasma" id="btn-exportar">Exportar</button>
+        <button type="button" class="botao fantasma" id="btn-importar">Importar</button>
+        <input type="file" id="arquivo-importar" accept="application/json,.json" hidden>
+        <button type="button" class="botao primario" id="btn-nova">+ Nova ideia</button>
+      </div>
+    </header>
+
+    <div class="corpo">
+      <aside class="trilha" aria-label="Lista de ideias">
+        <div class="trilha-topo">
+          <div class="busca">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>
+            </svg>
+            <input id="busca" type="search" placeholder="Buscar ideia..." autocomplete="off" aria-label="Buscar ideias">
+            <kbd>/</kbd>
+          </div>
+          <div class="filtros" id="filtros" role="group" aria-label="Filtrar por status"></div>
+        </div>
+        <div class="lista" id="lista-ideias"></div>
+        <footer class="trilha-rodape">
+          <span id="contagem-ideias">0 ideias</span>
+          <button type="button" class="link-config" id="btn-config">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.2"/>
+              <path d="M19.4 13.5a7.6 7.6 0 000-3l1.8-1.4-1.9-3.2-2.2.9a7.7 7.7 0 00-2.6-1.5L14.2 3H9.8l-.3 2.3a7.7 7.7 0 00-2.6 1.5l-2.2-.9-1.9 3.2L4.6 10.5a7.6 7.6 0 000 3l-1.8 1.4 1.9 3.2 2.2-.9a7.7 7.7 0 002.6 1.5l.3 2.3h4.4l.3-2.3a7.7 7.7 0 002.6-1.5l2.2.9 1.9-3.2z"/>
+            </svg>
+            Ajustes
+          </button>
+        </footer>
+      </aside>
+
+      <main class="editor" id="editor" aria-label="Editor da ideia"></main>
+    </div>
+  </div>
+
+  <div class="barra-movel" id="barra-movel" hidden>
+    <button type="button" class="botao fantasma" id="btn-movel-ia">Refinar com IA</button>
+    <button type="button" class="botao primario" id="btn-movel-prompt">Gerar prompt</button>
+  </div>
+
+  <div class="modal-fundo" id="modal-prompt" hidden>
+    <div class="modal modal-prompt" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-prompt">
+      <header class="modal-cabecalho">
+        <div>
+          <p class="sobretitulo" id="modal-prompt-modo">Prompt gerado</p>
+          <h2 id="titulo-modal-prompt">Enviar para o DeepSeek Harness</h2>
+        </div>
+        <button type="button" class="botao-icone" id="fechar-prompt" aria-label="Fechar">×</button>
+      </header>
+      <div class="modal-corpo">
+        <p class="dica" id="modal-prompt-dica"></p>
+        <textarea id="prompt-texto" readonly spellcheck="false" aria-label="Prompt gerado"></textarea>
+      </div>
+      <footer class="modal-rodape">
+        <span class="contador-prompt" id="prompt-contador"></span>
+        <div class="acoes-modal">
+          <a class="link-dsh" id="modal-link-dsh" href="#" target="_blank" rel="noopener">Abrir o DSH ↗</a>
+          <button type="button" class="botao fantasma" id="btn-baixar-prompt">Baixar .md</button>
+          <button type="button" class="botao primario" id="btn-copiar">Copiar prompt</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <div class="modal-fundo" id="modal-config" hidden>
+    <div class="modal modal-config" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-config">
+      <header class="modal-cabecalho">
+        <div>
+          <p class="sobretitulo">Ajustes</p>
+          <h2 id="titulo-modal-config">API e contexto</h2>
+        </div>
+        <button type="button" class="botao-icone" id="fechar-config" aria-label="Fechar">×</button>
+      </header>
+      <div class="modal-corpo">
+        <p class="dica">A chave da API é opcional. Sem ela, o app continua montando os prompts localmente para você colar no DSH.</p>
+
+        <p class="sobretitulo">API da DeepSeek</p>
+        <label class="campo-form">
+          <span>Chave da API</span>
+          <input id="config-chave" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false">
+        </label>
+        <div class="linha-opcoes">
+          <label class="opcao"><input type="checkbox" id="mostrar-chave"> Mostrar chave</label>
+          <button type="button" class="botao fantasma pequeno" id="btn-testar-api">Testar conexão</button>
+          <span class="status-api" id="status-api" role="status"></span>
+        </div>
+        <label class="campo-form">
+          <span>Modelo</span>
+          <input id="config-modelo" list="modelos-sugeridos" placeholder="deepseek-chat" autocomplete="off" spellcheck="false">
+          <datalist id="modelos-sugeridos">
+            <option value="deepseek-chat"></option>
+            <option value="deepseek-reasoner"></option>
+          </datalist>
+        </label>
+        <label class="campo-form">
+          <span>URL do serviço de IA (opcional)</span>
+          <input id="config-ia-url" placeholder="vazio = este servidor" autocomplete="off" spellcheck="false">
+        </label>
+        <p class="nota">No celular ou no GitHub Pages, aponte para o servidor da sua rede local (ex.: <code>http://192.168.0.10:5190</code>, aberto com <code>iniciar-rede.cmd</code>). A chave continua salva só neste navegador.</p>
+        <p class="nota">A chave fica salva somente neste navegador e não entra no backup exportado. As chamadas passam pelo serviço de IA e seguem para a API da DeepSeek. <a class="link-inline" href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">Obter uma chave ↗</a></p>
+
+        <div class="separador"></div>
+        <p class="sobretitulo">Workspace e prompts</p>
+        <label class="campo-form">
+          <span>Pasta de trabalho</span>
+          <input id="config-pasta" placeholder="C:\caminho\do\projeto" autocomplete="off">
+        </label>
+        <label class="campo-form">
+          <span>Contexto técnico</span>
+          <textarea id="config-contexto" rows="4" placeholder="Sistema, linguagens, preferências..."></textarea>
+        </label>
+        <label class="campo-form">
+          <span>URL do DeepSeek Harness</span>
+          <input id="config-url" placeholder="http://127.0.0.1:3080" autocomplete="off">
+        </label>
+        <p class="nota">As ideias ficam salvas neste navegador. Use Exportar para fazer backup.</p>
+      </div>
+      <footer class="modal-rodape">
+        <span></span>
+        <div class="acoes-modal">
+          <button type="button" class="botao fantasma" id="cancelar-config">Cancelar</button>
+          <button type="button" class="botao primario" id="salvar-config">Salvar ajustes</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <div class="modal-fundo" id="modal-ia" hidden>
+    <div class="modal modal-ia" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-ia">
+      <header class="modal-cabecalho">
+        <div>
+          <p class="sobretitulo" id="ia-subtitulo">Assistente · DeepSeek</p>
+          <h2 id="titulo-modal-ia">Refino com IA</h2>
+        </div>
+        <button type="button" class="botao-icone" id="fechar-ia" aria-label="Fechar">×</button>
+      </header>
+      <div class="modal-corpo">
+        <p class="dica" id="ia-dica">A IA propõe um refino completo. Você revisa o texto antes de aplicar aos campos.</p>
+
+        <div class="ia-carregando" id="ia-carregando">
+          <span class="spinner" aria-hidden="true"></span>
+          <div>
+            <strong>Refinando a ideia…</strong>
+            <p id="ia-carregando-texto">Isso pode levar alguns segundos.</p>
+          </div>
+        </div>
+
+        <div class="ia-erro" id="ia-erro" hidden>
+          <p id="ia-mensagem-erro"></p>
+          <div class="acoes-modal">
+            <button type="button" class="botao fantasma" id="btn-ia-tentar">Tentar de novo</button>
+            <button type="button" class="botao fantasma" id="btn-ia-ajustes">Abrir ajustes</button>
+          </div>
+        </div>
+
+        <div class="ia-resultado" id="ia-resultado-area" hidden>
+          <div class="ia-meta" id="ia-meta"></div>
+          <pre class="resultado-ia" id="ia-resultado"></pre>
+          <div class="ia-secoes" id="ia-secoes"></div>
+        </div>
+      </div>
+      <footer class="modal-rodape">
+        <span class="contador-prompt" id="ia-rodape"></span>
+        <div class="acoes-modal">
+          <button type="button" class="botao fantasma" id="btn-ia-fechar">Fechar</button>
+          <button type="button" class="botao fantasma" id="btn-ia-copiar" disabled>Copiar</button>
+          <button type="button" class="botao primario" id="btn-ia-aplicar" disabled>Aplicar ao refino</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <noscript>
+    <p style="padding:24px;color:#e9e7e2">Este app precisa de JavaScript para funcionar.</p>
+  </noscript>
+
+  <script src="js/logica.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
