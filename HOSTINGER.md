@@ -43,6 +43,7 @@ Arquivo para upload: **`hostinger-node.zip`**.
 9. Abra o domínio e confira `https://seudominio.com/api/versao`. Deve responder um JSON com `"app":"ideias-dsh"`.
 10. Ative o **SSL** e, se quiser, **Forçar HTTPS** no hPanel.
 11. No app, abra **Ajustes → API da DeepSeek**, cole sua chave e salve. A IA usa o mesmo domínio; não precisa preencher a URL do serviço de IA.
+12. Ainda em **Ajustes → Pasta de trabalho**, informe o caminho do projeto **no seu PC** (ex.: `C:\projetos\meu-app`). O servidor hospedado não conhece os arquivos da sua máquina, então ele não preenche esse caminho sozinho.
 
 O servidor detecta a variável `PORT` da Hostinger, escuta em `0.0.0.0` e não tenta abrir navegador no servidor.
 

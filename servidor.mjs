@@ -344,7 +344,9 @@ async function tratarApi(req, res, url) {
       json(res, 405, { erro: 'Use GET em /api/versao.' });
       return;
     }
-    json(res, 200, { app: 'ideias-dsh', versao: VERSAO_APP, raiz: RAIZ });
+    const dados = { app: 'ideias-dsh', versao: VERSAO_APP };
+    if (!HOSPEDADO) dados.raiz = RAIZ;
+    json(res, 200, dados);
     return;
   }
 

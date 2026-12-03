@@ -78,7 +78,7 @@ Em **Ajustes** você define o que entra nos prompts e como a IA funciona:
 
 - **API da DeepSeek**: chave, modelo e teste de conexão. Opcional.
 - **URL do serviço de IA**: opcional; vazio usa o próprio servidor. No celular ou no Pages, aponte para o `iniciar-rede.cmd` do PC.
-- **Pasta de trabalho**: o workspace indicado ao DSH. No servidor local, o app preenche isso sozinho na primeira vez.
+- **Pasta de trabalho**: o workspace indicado ao DSH. No servidor local, o app preenche isso sozinho na primeira vez. Em hospedagem (Hostinger/Pages), informe o caminho do projeto no seu PC.
 - **Contexto técnico**: sistema, linguagem e preferências.
 - **URL do DeepSeek Harness**: usada no link de atalho (padrão `http://127.0.0.1:3080`).
 
