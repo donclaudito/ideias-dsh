@@ -107,6 +107,7 @@ ideias/
   icone.png           ícone do app
   testes/logica.test.mjs   testes do núcleo
   testes/e2e.mjs      fluxo real no navegador (CDP) com mock da DeepSeek
+  testes/pages.mjs    verificação do app publicado no GitHub Pages
   docs/               capturas de tela
 ```
 
@@ -115,11 +116,12 @@ ideias/
 ```bash
 npm test        # testes da lógica (Node)
 npm run qa      # fluxo real no Edge headless (Node 22+, Chromium instalado)
+npm run qa:pages # confere o app publicado no GitHub Pages
 npm start       # servidor em http://127.0.0.1:5190
 node servidor.mjs --lan   # servidor acessível na rede local (celular)
 ```
 
-`npm run qa` sobe um mock da API da DeepSeek na porta 5193 e testa o fluxo de IA sem gastar chamadas reais. As capturas ficam em `testes/capturas/`. Em ambientes com sandbox, o navegador pode precisar de acesso total para abrir os canais internos do Chromium.
+`npm run qa` sobe um mock da API da DeepSeek na porta 5193 e testa o fluxo de IA sem gastar chamadas reais. `npm run qa:pages` abre o endereço publicado e confere o modo estático (sem backend). As capturas ficam em `testes/capturas/`. Em ambientes com sandbox, o navegador pode precisar de acesso total para abrir os canais internos do Chromium.
 
 ## Publicação
 

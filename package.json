@@ -9,6 +9,7 @@
   "scripts": {
     "start": "node servidor.mjs",
     "test": "node testes/logica.test.mjs",
-    "qa": "node testes/e2e.mjs"
+    "qa": "node testes/e2e.mjs",
+    "qa:pages": "node testes/pages.mjs"
   }
 }
