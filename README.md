@@ -107,7 +107,9 @@ ideias/
   estilos.css         visual
   js/logica.js        núcleo testável (ideias, refino, prompts, chave)
   js/app.js           interação, persistência e IA
+  app.js              entrada para hospedagens Node.js (Hostinger)
   servidor.mjs        servidor local e proxy da API da DeepSeek
+  HOSTINGER.md        passo a passo de publicação no Hostinger
   iniciar.cmd         atalho local
   iniciar-rede.cmd    atalho para a rede local (celular)
   manifest.json       instalação, atalhos e compartilhamento no celular
@@ -138,6 +140,10 @@ node servidor.mjs --lan   # servidor acessível na rede local (celular)
 - App no GitHub Pages: [donclaudito.github.io/ideias-dsh](https://donclaudito.github.io/ideias-dsh/)
 
 O repositório é público e **não contém chave de API**. A chave fica somente no navegador de quem usa.
+
+## Hospedagem
+
+Para subir no **Hostinger** (Node.js com IA ou hospedagem estática), siga o passo a passo em [HOSTINGER.md](HOSTINGER.md).
 
 ## Observações
 

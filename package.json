@@ -3,11 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "description": "Captura de ideias, refino e geração de prompts para o DeepSeek Harness",
+  "main": "app.js",
   "engines": {
     "node": ">=18"
   },
   "scripts": {
-    "start": "node servidor.mjs",
+    "start": "node app.js",
     "test": "node testes/logica.test.mjs",
     "qa": "node testes/e2e.mjs",
     "qa:pages": "node testes/pages.mjs"

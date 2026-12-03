@@ -1,4 +1,5 @@
 node_modules/
+deploy/
 testes/capturas/
 testes/resultado.json
 .DS_Store

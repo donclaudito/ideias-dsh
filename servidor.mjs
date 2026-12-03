@@ -6,10 +6,11 @@ import { networkInterfaces } from 'node:os';
 import { exec } from 'node:child_process';
 
 const RAIZ = fileURLToPath(new URL('.', import.meta.url));
-const PORTA_BASE = Number(process.env.PORTA || 5190);
-const ABRIR = !process.argv.includes('--sem-abrir');
+const PORTA_BASE = Number(process.env.PORT || process.env.PORTA || 5190);
+const HOSPEDADO = !!process.env.PORT;
+const ABRIR = !HOSPEDADO && !process.argv.includes('--sem-abrir');
 const LAN = process.argv.includes('--lan');
-const HOST = LAN ? '0.0.0.0' : '127.0.0.1';
+const HOST = LAN || HOSPEDADO ? '0.0.0.0' : '127.0.0.1';
 const DEEPSEEK_BASE = (process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com').replace(/\/+$/, '');
 
 const LIMITE_CORPO = 512 * 1024;
@@ -471,20 +472,22 @@ function iniciar(porta, restantes) {
 
   servidor.once('error', async (erro) => {
     if (erro && erro.code === 'EADDRINUSE') {
-      const jaRodando = await instanciaExistente(porta);
-      if (jaRodando) {
-        const url = 'http://127.0.0.1:' + porta;
-        console.log('');
-        console.log('  O app já está rodando em ' + url);
-        console.log('  Abrindo a instância existente...');
-        console.log('');
-        abrirNavegador(url);
-        setTimeout(() => process.exit(0), 250);
-        return;
-      }
-      if (restantes > 0) {
-        iniciar(porta + 1, restantes - 1);
-        return;
+      if (!HOSPEDADO) {
+        const jaRodando = await instanciaExistente(porta);
+        if (jaRodando) {
+          const url = 'http://127.0.0.1:' + porta;
+          console.log('');
+          console.log('  O app já está rodando em ' + url);
+          console.log('  Abrindo a instância existente...');
+          console.log('');
+          abrirNavegador(url);
+          setTimeout(() => process.exit(0), 250);
+          return;
+        }
+        if (restantes > 0) {
+          iniciar(porta + 1, restantes - 1);
+          return;
+        }
       }
     }
     console.error('Não foi possível iniciar o servidor:', erro ? erro.message : erro);
@@ -495,7 +498,11 @@ function iniciar(porta, restantes) {
     const url = 'http://127.0.0.1:' + porta;
     console.log('');
     console.log('  Ideias — do rascunho ao prompt executável');
-    console.log('  ' + url);
+    if (HOSPEDADO) {
+      console.log('  Rodando na hospedagem na porta ' + porta + '.');
+    } else {
+      console.log('  ' + url);
+    }
     if (LAN) {
       const enderecos = enderecosDaRede(porta);
       if (enderecos.length) {
@@ -512,9 +519,11 @@ function iniciar(porta, restantes) {
         console.log('  Nenhum endereço IPv4 de rede local encontrado.');
       }
     }
-    console.log('');
-    console.log('  Feche esta janela (ou Ctrl+C) para parar.');
-    console.log('');
+    if (!HOSPEDADO) {
+      console.log('');
+      console.log('  Feche esta janela (ou Ctrl+C) para parar.');
+      console.log('');
+    }
     abrirNavegador(url);
   });
 }
